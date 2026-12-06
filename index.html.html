@@ -1,1061 +1,422 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grammar Detective — English Tenses Challenge</title>
+<title>Grammar Detective — English Tenses</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-  body {
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
-    min-height: 100vh;
-    color: #fff;
-    overflow-x: hidden;
-  }
-  .container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 20px;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  /* Screens */
-  .screen { display: none; animation: fadeIn 0.6s ease; }
-  .screen.active { display: block; }
-
-  /* Registration Screen */
-  .reg-screen {
-    text-align: center;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 24px;
-    padding: 40px 30px;
-    backdrop-filter: blur(10px);
-  }
-  .reg-screen h1 {
-    font-size: clamp(32px, 5vw, 48px);
-    background: linear-gradient(135deg, #fbbf24, #f472b6, #8b5cf6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 10px;
-  }
-  .reg-screen .subtitle {
-    font-size: clamp(16px, 2vw, 20px);
-    color: #e9d5ff;
-    margin-bottom: 25px;
-  }
-  .reg-screen .emoji-big {
-    font-size: 80px;
-    animation: float 3s ease-in-out infinite;
-    display: inline-block;
-    margin-bottom: 15px;
-  }
-  .reg-form {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    max-width: 450px;
-    margin: 0 auto;
-  }
-  .reg-form input {
-    background: rgba(255,255,255,0.1);
-    border: 2px solid rgba(255,255,255,0.2);
-    color: #fff;
-    padding: 14px 20px;
-    border-radius: 12px;
-    font-size: 16px;
-    transition: all 0.3s;
-  }
-  .reg-form input::placeholder { color: rgba(255,255,255,0.5); }
-  .reg-form input:focus {
-    outline: none;
-    border-color: #8b5cf6;
-    background: rgba(255,255,255,0.15);
-  }
-  .reg-form input.error { border-color: #ef4444; }
-  .error-msg {
-    color: #ef4444;
-    font-size: 14px;
-    min-height: 20px;
-    text-align: center;
-  }
-  .start-btn {
-    background: linear-gradient(135deg, #8b5cf6, #6366f1);
-    color: #fff;
-    border: none;
-    padding: 16px 40px;
-    border-radius: 50px;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: 0 8px 25px rgba(139, 92, 246, 0.5);
-    margin-top: 10px;
-  }
-  .start-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 35px rgba(139, 92, 246, 0.7);
-  }
-
-  /* Game Screen */
-  .game-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .player-info {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 14px;
-    padding: 12px 20px;
-    backdrop-filter: blur(10px);
-  }
-  .player-info .name { font-size: 16px; color: #fbbf24; font-weight: 700; }
-  .player-info .class { font-size: 13px; color: #e9d5ff; }
-
-  .stats {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .stat-box {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 12px;
-    padding: 10px 16px;
-    backdrop-filter: blur(10px);
-    text-align: center;
-    min-width: 80px;
-  }
-  .stat-box .label { font-size: 11px; color: #e9d5ff; margin-bottom: 3px; }
-  .stat-box .value { font-size: 20px; font-weight: 700; color: #fbbf24; }
-
-  .progress-container {
-    background: rgba(255,255,255,0.1);
-    border-radius: 10px;
-    height: 10px;
-    margin-bottom: 15px;
-    overflow: hidden;
-  }
-  .progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, #8b5cf6, #f472b6);
-    border-radius: 10px;
-    transition: width 0.5s ease;
-    width: 0%;
-  }
-
-  .timer-container {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 12px;
-    padding: 10px 15px;
-    margin-bottom: 15px;
-    backdrop-filter: blur(10px);
-  }
-  .timer-bar {
-    height: 8px;
-    background: rgba(255,255,255,0.1);
-    border-radius: 4px;
-    overflow: hidden;
-    margin-top: 6px;
-  }
-  .timer-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #22c55e, #fbbf24, #ef4444);
-    border-radius: 4px;
-    transition: width 1s linear;
-    width: 100%;
-  }
-  .timer-text {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: #e9d5ff;
-  }
-
-  .question-container {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 20px;
-    padding: 25px;
-    backdrop-filter: blur(10px);
-    margin-bottom: 15px;
-  }
-  .question-type {
-    display: inline-block;
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
-    color: #fff;
-    padding: 5px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 15px;
-  }
-  .question-text {
-    font-size: clamp(17px, 2vw, 21px);
-    margin-bottom: 20px;
-    line-height: 1.6;
-  }
-  .question-text .blank {
-    display: inline-block;
-    min-width: 120px;
-    border-bottom: 3px solid #fbbf24;
-    color: #fbbf24;
-    font-weight: 700;
-    padding: 2px 8px;
-    margin: 0 4px;
-  }
-
-  /* Quiz Options */
-  .quiz-options {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-  .quiz-option {
-    background: rgba(255,255,255,0.1);
-    border: 2px solid rgba(255,255,255,0.2);
-    color: #fff;
-    padding: 15px;
-    border-radius: 12px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: all 0.3s;
-    text-align: center;
-  }
-  .quiz-option:hover:not(.disabled) {
-    background: rgba(139,92,246,0.3);
-    border-color: #8b5cf6;
-    transform: translateY(-2px);
-  }
-  .quiz-option.correct {
-    background: rgba(34, 197, 94, 0.4);
-    border-color: #22c55e;
-    animation: pulse 0.5s;
-  }
-  .quiz-option.wrong {
-    background: rgba(239, 68, 68, 0.4);
-    border-color: #ef4444;
-    animation: shake 0.5s;
-  }
-  .quiz-option.disabled { cursor: not-allowed; opacity: 0.7; }
-  .quiz-option.hidden { display: none; }
-
-  /* Fill Input */
-  .fill-container { text-align: center; }
-  .fill-input {
-    background: rgba(255,255,255,0.1);
-    border: 2px solid rgba(255,255,255,0.3);
-    color: #fff;
-    padding: 14px 20px;
-    border-radius: 12px;
-    font-size: 20px;
-    text-align: center;
-    width: 100%;
-    max-width: 400px;
-    margin: 15px auto;
-    display: block;
-    transition: all 0.3s;
-  }
-  .fill-input:focus {
-    outline: none;
-    border-color: #8b5cf6;
-    background: rgba(255,255,255,0.15);
-  }
-  .fill-input.correct { border-color: #22c55e; background: rgba(34, 197, 94, 0.2); }
-  .fill-input.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.2); }
-
-  .check-btn {
-    background: linear-gradient(135deg, #22c55e, #16a34a);
-    color: #fff;
-    border: none;
-    padding: 12px 30px;
-    border-radius: 30px;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: 600;
-    transition: all 0.3s;
-    margin-top: 10px;
-  }
-  .check-btn:hover:not(:disabled) { transform: translateY(-2px); }
-  .check-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  /* Feedback */
-  .feedback {
-    text-align: center;
-    font-size: 18px;
-    font-weight: 600;
-    min-height: 25px;
-    margin: 12px 0;
-  }
-  .feedback.correct { color: #22c55e; }
-  .feedback.wrong { color: #ef4444; }
-
-  .controls {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .control-btn {
-    background: linear-gradient(135deg, #8b5cf6, #6366f1);
-    color: #fff;
-    border: none;
-    padding: 12px 26px;
-    border-radius: 30px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 600;
-    transition: all 0.3s;
-    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
-  }
-  .control-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
-  }
-  .control-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .control-btn.hint { background: linear-gradient(135deg, #f59e0b, #ef4444); }
-
-  /* Result Screen */
-  .result-screen {
-    text-align: center;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 24px;
-    padding: 35px 25px;
-    backdrop-filter: blur(10px);
-  }
-  .result-screen h1 {
-    font-size: clamp(30px, 5vw, 48px);
-    background: linear-gradient(135deg, #fbbf24, #f472b6, #8b5cf6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 15px;
-  }
-  .result-emoji {
-    font-size: 80px;
-    animation: float 3s ease-in-out infinite;
-    display: inline-block;
-    margin-bottom: 15px;
-  }
-  .result-grade {
-    font-size: clamp(22px, 3vw, 30px);
-    color: #fbbf24;
-    margin: 15px 0;
-    font-weight: 700;
-  }
-  .result-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
-    margin: 25px 0;
-  }
-  .result-stat {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 14px;
-    padding: 18px 12px;
-    backdrop-filter: blur(10px);
-  }
-  .result-stat .num {
-    font-size: 34px;
-    font-weight: 700;
-    background: linear-gradient(135deg, #fbbf24, #f472b6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .result-stat .label { font-size: 13px; color: #e9d5ff; margin-top: 5px; }
-
-  .send-btn {
-    background: linear-gradient(135deg, #22c55e, #16a34a);
-    color: #fff;
-    border: none;
-    padding: 16px 40px;
-    border-radius: 50px;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: 0 8px 25px rgba(34, 197, 94, 0.5);
-    margin: 10px 5px;
-  }
-  .send-btn:hover:not(:disabled) {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 35px rgba(34, 197, 94, 0.7);
-  }
-  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .restart-btn {
-    background: linear-gradient(135deg, #8b5cf6, #6366f1);
-    color: #fff;
-    border: none;
-    padding: 16px 40px;
-    border-radius: 50px;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: 0 8px 25px rgba(139, 92, 246, 0.5);
-    margin: 10px 5px;
-  }
-  .restart-btn:hover { transform: translateY(-3px); }
-
-  .send-status {
-    margin-top: 15px;
-    font-size: 16px;
-    min-height: 24px;
-    color: #22c55e;
-    font-weight: 600;
-  }
-
-  /* Animations */
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-  }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-  }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-8px); }
-    75% { transform: translateX(8px); }
-  }
-
-  /* Responsive */
-  @media (max-width: 600px) {
-    .quiz-options { grid-template-columns: 1fr; }
-    .game-header { flex-direction: column; align-items: stretch; }
-    .stats { justify-content: space-between; }
-    .stat-box { flex: 1; min-width: 0; }
-  }
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:linear-gradient(135deg,#1e1b4b,#312e81,#4c1d95);min-height:100vh;color:#fff}
+.wrap{max-width:900px;margin:0 auto;padding:20px}
+.screen{display:none}
+.screen.on{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:25px;margin-bottom:15px}
+h1{font-size:34px;text-align:center;margin-bottom:10px;color:#fbbf24}
+.sub{text-align:center;color:#e9d5ff;margin-bottom:20px}
+.big{font-size:70px;text-align:center;display:block;margin-bottom:10px}
+input{width:100%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);color:#fff;padding:14px;border-radius:12px;font-size:16px;margin-bottom:12px}
+input::placeholder{color:rgba(255,255,255,.55)}
+input:focus{outline:none;border-color:#a78bfa}
+button{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;border:none;padding:14px 30px;border-radius:30px;font-size:16px;font-weight:700;cursor:pointer;transition:.25s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.center{text-align:center}
+.green{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.orange{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 16px;text-align:center;min-width:85px}
+.box .l{font-size:11px;color:#e9d5ff}
+.box .v{font-size:20px;font-weight:700;color:#fbbf24}
+.pname{font-size:16px;font-weight:700;color:#fbbf24}
+.pclass{font-size:13px;color:#e9d5ff}
+.bar{height:10px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#f472b6);transition:width .4s}
+.tbar>i{background:linear-gradient(90deg,#22c55e,#fbbf24,#ef4444);width:100%;transition:width 1s linear}
+.ttext{display:flex;justify-content:space-between;font-size:13px;color:#e9d5ff;margin-bottom:5px}
+.tag{display:inline-block;background:linear-gradient(135deg,#f59e0b,#ef4444);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:12px}
+.q{font-size:20px;line-height:1.6;margin-bottom:18px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);padding:15px;border-radius:12px;text-align:center;cursor:pointer;font-size:16px;transition:.25s}
+.opt:hover{background:rgba(139,92,246,.3);border-color:#8b5cf6}
+.opt.ok{background:rgba(34,197,94,.45);border-color:#22c55e}
+.opt.no{background:rgba(239,68,68,.45);border-color:#ef4444}
+.opt.lock{pointer-events:none;opacity:.75}
+.opt.hide{display:none}
+.fb{min-height:28px;text-align:center;font-weight:700;font-size:17px;margin:12px 0}
+.fb.ok{color:#4ade80}
+.fb.no{color:#f87171}
+.ctrl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:20px 0}
+.st{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:16px;text-align:center}
+.st .n{font-size:30px;font-weight:700;color:#fbbf24}
+.st .l{font-size:12px;color:#e9d5ff}
+#status{margin-top:14px;text-align:center;font-weight:700;min-height:24px}
+#err{display:none;background:#7f1d1d;border:1px solid #ef4444;padding:12px;border-radius:10px;margin-bottom:12px;font-size:13px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}h1{font-size:26px}.q{font-size:18px}}
 </style>
 </head>
 <body>
-<div class="container">
+<div class="wrap">
 
-  <!-- REGISTRATION SCREEN -->
-  <div class="screen reg-screen active" id="regScreen">
-    <div class="emoji-big">🕵️</div>
-    <h1>Grammar Detective</h1>
-    <p class="subtitle">English Tenses Challenge</p>
-    <p style="color:#e9d5ff; margin-bottom:20px; font-size:15px;">
-      📝 Please enter your details to start the quest
-    </p>
-    <form class="reg-form" id="regForm" onsubmit="return startGame(event)">
-      <input type="text" id="lastName" placeholder="Last name / Фамилия" autocomplete="off">
-      <input type="text" id="firstName" placeholder="First name / Имя" autocomplete="off">
-      <input type="text" id="studentClass" placeholder="Class / Класс (e.g. 7А)" autocomplete="off">
-      <div class="error-msg" id="regError"></div>
-      <button type="submit" class="start-btn">🚀 Start the Game</button>
-    </form>
+  <div id="err"></div>
+
+  <!-- ЭКРАН 1: РЕГИСТРАЦИЯ -->
+  <div class="screen on" id="s1">
+    <div class="card">
+      <span class="big">🕵️</span>
+      <h1>Grammar Detective</h1>
+      <p class="sub">English Tenses Challenge · 7 класс</p>
+      <p class="sub">📝 Введите данные, чтобы начать игру</p>
+      <input id="ln" type="text" placeholder="Фамилия" autocomplete="off">
+      <input id="fn" type="text" placeholder="Имя" autocomplete="off">
+      <input id="cl" type="text" placeholder="Класс (например 7А)" autocomplete="off">
+      <div class="fb no" id="regErr"></div>
+      <div class="center"><button id="startBtn">🚀 Начать игру</button></div>
+    </div>
   </div>
 
-  <!-- GAME SCREEN -->
-  <div class="screen" id="gameScreen">
-    <div class="game-header">
-      <div class="player-info">
-        <div class="name" id="playerName">—</div>
-        <div class="class" id="playerClass">—</div>
+  <!-- ЭКРАН 2: ИГРА -->
+  <div class="screen" id="s2">
+    <div class="head">
+      <div class="box" style="text-align:left">
+        <div class="pname" id="pName">—</div>
+        <div class="pclass" id="pClass">—</div>
       </div>
+      <div class="box"><div class="l">Баллы</div><div class="v" id="vScore">0</div></div>
+      <div class="box"><div class="l">Вопрос</div><div class="v" id="vNum">1/10</div></div>
+      <div class="box"><div class="l">Подсказки</div><div class="v" id="vHint">2</div></div>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="card" style="padding:14px">
+      <div class="ttext"><span>⏱️ Осталось времени</span><span id="tVal">25с</span></div>
+      <div class="bar tbar"><i id="tFill"></i></div>
+    </div>
+    <div class="card" id="qBox"></div>
+    <div class="fb" id="fb"></div>
+    <div class="ctrl">
+      <button class="orange" id="hintBtn">💡 Подсказка</button>
+      <button id="nextBtn" style="display:none">Далее →</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: РЕЗУЛЬТАТ -->
+  <div class="screen" id="s3">
+    <div class="card center">
+      <span class="big" id="rEmoji">🏆</span>
+      <h1>Игра завершена!</h1>
+      <p class="sub" id="rGrade">—</p>
+      <p class="sub" id="rPlayer">—</p>
       <div class="stats">
-        <div class="stat-box">
-          <div class="label">Score</div>
-          <div class="value" id="scoreDisplay">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="label">Question</div>
-          <div class="value" id="questionDisplay">1/10</div>
-        </div>
-        <div class="stat-box">
-          <div class="label">Hints</div>
-          <div class="value" id="hintsDisplay">2</div>
-        </div>
+        <div class="st"><div class="n" id="rScore">0</div><div class="l">Баллов</div></div>
+        <div class="st"><div class="n" id="rOk">0</div><div class="l">Правильно</div></div>
+        <div class="st"><div class="n" id="rNo">0</div><div class="l">Ошибок</div></div>
+        <div class="st"><div class="n" id="rTime">0</div><div class="l">Секунд</div></div>
+        <div class="st"><div class="n" id="rHints">0</div><div class="l">Подсказок</div></div>
       </div>
+      <button class="green" id="sendBtn">📤 Отправить результат</button>
+      <button id="againBtn">🔄 Играть снова</button>
+      <div id="status"></div>
     </div>
-
-    <div class="progress-container">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
-
-    <div class="timer-container">
-      <div class="timer-text">
-        <span>⏱️ Time remaining</span>
-        <span id="timerValue">25s</span>
-      </div>
-      <div class="timer-bar">
-        <div class="timer-fill" id="timerFill"></div>
-      </div>
-    </div>
-
-    <div class="question-container" id="questionContainer">
-      <!-- Question content -->
-    </div>
-
-    <div class="feedback" id="feedback"></div>
-
-    <div class="controls">
-      <button class="control-btn hint" id="hintBtn" onclick="useHint()">💡 Hint</button>
-      <button class="control-btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next →</button>
-    </div>
-  </div>
-
-  <!-- RESULT SCREEN -->
-  <div class="screen result-screen" id="resultScreen">
-    <div class="result-emoji" id="resultEmoji">🏆</div>
-    <h1>Quest Complete!</h1>
-    <div class="result-grade" id="resultGrade">Grammar Master</div>
-    <p style="color:#e9d5ff; font-size:16px;" id="resultPlayer">—</p>
-    <div class="result-stats">
-      <div class="result-stat">
-        <div class="num" id="finalScore">0</div>
-        <div class="label">Total Score</div>
-      </div>
-      <div class="result-stat">
-        <div class="num" id="finalCorrect">0</div>
-        <div class="label">Correct</div>
-      </div>
-      <div class="result-stat">
-        <div class="num" id="finalWrong">0</div>
-        <div class="label">Wrong</div>
-      </div>
-      <div class="result-stat">
-        <div class="num" id="finalTime">0s</div>
-        <div class="label">Time</div>
-      </div>
-      <div class="result-stat">
-        <div class="num" id="finalHints">0</div>
-        <div class="label">Hints Used</div>
-      </div>
-    </div>
-    <button class="send-btn" id="sendBtn" onclick="sendResults()">📤 Send Results</button>
-    <button class="restart-btn" onclick="restartGame()">🔄 Play Again</button>
-    <div class="send-status" id="sendStatus"></div>
   </div>
 
 </div>
 
 <script>
-  console.log("Игра успешно загружена!");
+/* ===== ССЫЛКА НА GOOGLE APPS SCRIPT (УЖЕ ВСТАВЛЕНА) ===== */
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWUGq0YX5S-XcZMnaZgBETTVW7WunvMjzsW215Mdf5qV4ntTjsDTFhHhRUXRrCDRXwNg/exec";
 
-  // ==========================================
-  // ВСТАВЬТЕ ССЫЛКУ НИЖЕ МЕЖДУ КАВЫЧКАМИ ""
-  // ==========================================
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWUGq0YX5S-XcZMnaZgBETTVW7WunvMjzsW215Mdf5qV4ntTjsDTFhHhRUXRrCDRXwNg/exec";
+/* ===== Показ ошибок вместо белого экрана ===== */
+window.onerror = function(msg, src, line){
+  var e = document.getElementById("err");
+  e.style.display = "block";
+  e.textContent = "Ошибка в коде: " + msg + " (строка " + line + ")";
+  return false;
+};
 
-  // ===== QUESTIONS DATA =====
-  const questions = [
-    {
-      type: "quiz",
-      tense: "Present Simple",
-      text: 'She ___ to school every day.',
-      options: ['go', 'goes', 'going', 'gone'],
-      correct: 1,
-      explanation: 'We use "goes" with he/she/it in Present Simple.'
-    },
-    {
-      type: "fill",
-      tense: "Past Simple",
-      text: 'I ___ (go) to the cinema yesterday.',
-      answer: 'went',
-      hint: 'The past form of "go" is irregular.',
-      explanation: '"Went" is the past form of "go".'
-    },
-    {
-      type: "quiz",
-      tense: "Future Simple",
-      text: 'They ___ the project next week.',
-      options: ['finish', 'finishes', 'will finish', 'finished'],
-      correct: 2,
-      explanation: 'Future actions use "will" + base verb.'
-    },
-    {
-      type: "fill",
-      tense: "Present Continuous",
-      text: 'Look! It ___ (rain) right now.',
-      answer: 'is raining',
-      hint: 'Use am/is/are + verb-ing for actions happening now.',
-      explanation: 'Present Continuous: is + verb-ing.'
-    },
-    {
-      type: "quiz",
-      tense: "Past Continuous",
-      text: 'I ___ TV when you called.',
-      options: ['watch', 'watched', 'was watching', 'am watching'],
-      correct: 2,
-      explanation: 'Past Continuous: was/were + verb-ing for actions in progress at a past moment.'
-    },
-    {
-      type: "fill",
-      tense: "Present Simple",
-      text: 'Water ___ (boil) at 100 degrees Celsius.',
-      answer: 'boils',
-      hint: 'Scientific facts use Present Simple. Water = it, so add -s.',
-      explanation: 'Scientific facts use Present Simple with -s for singular subjects.'
-    },
-    {
-      type: "quiz",
-      tense: "Past Simple",
-      text: 'We ___ a great time at the party last night.',
-      options: ['have', 'has', 'had', 'having'],
-      correct: 2,
-      explanation: '"Had" is the past form of "have".'
-    },
-    {
-      type: "fill",
-      tense: "Future Simple",
-      text: 'I ___ (call) you tomorrow.',
-      answer: 'will call',
-      hint: 'Future Simple uses "will" + base verb.',
-      explanation: 'Future Simple uses "will" + base verb.'
-    },
-    {
-      type: "quiz",
-      tense: "Present Continuous",
-      text: 'We ___ for the bus at the moment.',
-      options: ['wait', 'waits', 'are waiting', 'waited'],
-      correct: 2,
-      explanation: 'Present Continuous: are + verb-ing.'
-    },
-    {
-      type: "fill",
-      tense: "Past Continuous",
-      text: 'They ___ (play) football at 5 PM yesterday.',
-      answer: 'were playing',
-      hint: 'Past Continuous with "they" uses were + verb-ing.',
-      explanation: 'Past Continuous: were + verb-ing.'
-    }
-  ];
+/* ===== ВОПРОСЫ ===== */
+var QS = [
+  {t:"quiz", tense:"Present Simple", q:"She ___ to school every day.", o:["go","goes","going","gone"], c:1, why:"С he/she/it в Present Simple добавляем -s/-es."},
+  {t:"fill", tense:"Past Simple", q:"I ___ (go) to the cinema yesterday.", a:"went", h:"Это неправильный глагол: go → went.", why:"Went — форма Past Simple от go."},
+  {t:"quiz", tense:"Future Simple", q:"They ___ the project next week.", o:["finish","finishes","will finish","finished"], c:2, why:"Future Simple = will + начальная форма глагола."},
+  {t:"fill", tense:"Present Continuous", q:"Look! It ___ (rain) right now.", a:"is raining", h:"am / is / are + глагол с -ing.", why:"It → is raining."},
+  {t:"quiz", tense:"Past Continuous", q:"I ___ TV when you called.", o:["watch","watched","was watching","am watching"], c:2, why:"Past Continuous = was/were + -ing (действие в процессе в прошлом)."},
+  {t:"fill", tense:"Present Simple", q:"Water ___ (boil) at 100 degrees Celsius.", a:"boils", h:"Научный факт. Water = it, значит добавляем -s.", why:"Water boils — Present Simple, 3-е лицо ед. ч."},
+  {t:"quiz", tense:"Past Simple", q:"We ___ a great time at the party last night.", o:["have","has","had","having"], c:2, why:"Had — форма Past Simple от have."},
+  {t:"fill", tense:"Future Simple", q:"I ___ (call) you tomorrow.", a:"will call", h:"will + начальная форма глагола.", why:"Future Simple: will call."},
+  {t:"quiz", tense:"Present Continuous", q:"We ___ for the bus at the moment.", o:["wait","waits","are waiting","waited"], c:2, why:"We → are waiting."},
+  {t:"fill", tense:"Past Continuous", q:"They ___ (play) football at 5 PM yesterday.", a:"were playing", h:"They → were + глагол с -ing.", why:"Past Continuous: were playing."}
+];
 
-  // ===== GAME STATE =====
-  let player = { lastName: '', firstName: '', studentClass: '' };
-  let currentQ = 0;
-  let score = 0;
-  let correctCount = 0;
-  let wrongCount = 0;
-  let hintsUsed = 0;
-  let hintsLeft = 2;
-  let timerInterval;
-  let timeLeft = 25;
-  let hintUsedThisQ = false;
-  let answered = false;
-  let startTime;
-  let userAnswers = []; // ответы на каждое задание
+/* ===== СОСТОЯНИЕ ===== */
+var player = {ln:"", fn:"", cl:""};
+var idx = 0, score = 0, ok = 0, no = 0, hintsUsed = 0, hintsLeft = 2;
+var locked = false, hintHere = false, timer = null, left = 25, t0 = 0, answers = [];
+var ac = null;
 
-  // ===== AUDIO (Web Audio API) =====
-  let audioCtx;
-  function initAudio() {
-    if (!audioCtx) {
-      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-      catch(e) { console.log('Audio not supported'); }
-    }
-  }
-  function playTone(frequency, duration, type = 'sine') {
-    if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.type = type;
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
-  }
-  function playCorrectSound() {
-    initAudio();
-    playTone(523, 0.15); // C5
-    setTimeout(() => playTone(659, 0.15), 100); // E5
-    setTimeout(() => playTone(784, 0.2), 200); // G5
-  }
-  function playWrongSound() {
-    initAudio();
-    playTone(300, 0.2, 'sawtooth');
-    setTimeout(() => playTone(200, 0.3, 'sawtooth'), 150);
-  }
+/* ===== ЗВУК ===== */
+function beep(f, d, type){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.25, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, ac.currentTime + d);
+    o.start(); o.stop(ac.currentTime + d);
+  }catch(e){}
+}
+function sndOk(){ beep(523,.15); setTimeout(function(){beep(784,.2);},120); }
+function sndNo(){ beep(300,.2,"sawtooth"); setTimeout(function(){beep(200,.3,"sawtooth");},150); }
 
-  // ===== REGISTRATION =====
-  function startGame(e) {
-    e.preventDefault();
-    const ln = document.getElementById('lastName').value.trim();
-    const fn = document.getElementById('firstName').value.trim();
-    const cl = document.getElementById('studentClass').value.trim();
-    const errEl = document.getElementById('regError');
+/* ===== УТИЛИТЫ ===== */
+function $(id){ return document.getElementById(id); }
+function show(n){
+  $("s1").className = "screen";
+  $("s2").className = "screen";
+  $("s3").className = "screen";
+  $("s" + n).className = "screen on";
+}
+function fb(text, good){
+  var el = $("fb");
+  el.textContent = text;
+  el.className = "fb " + (good ? "ok" : "no");
+}
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; }
+  return a;
+}
 
-    document.getElementById('lastName').classList.remove('error');
-    document.getElementById('firstName').classList.remove('error');
-    document.getElementById('studentClass').classList.remove('error');
+/* ===== СТАРТ ===== */
+$("startBtn").onclick = function(){
+  var ln = $("ln").value.trim(), fn = $("fn").value.trim(), cl = $("cl").value.trim();
+  if(!ln || !fn || !cl){ $("regErr").textContent = "⚠️ Заполните все три поля"; return; }
+  $("regErr").textContent = "";
+  player = {ln:ln, fn:fn, cl:cl};
+  $("pName").textContent = ln + " " + fn;
+  $("pClass").textContent = "Класс: " + cl;
+  idx=0; score=0; ok=0; no=0; hintsUsed=0; hintsLeft=2; answers=[];
+  $("vScore").textContent = "0";
+  t0 = Date.now();
+  show(2);
+  render();
+};
 
-    if (!ln || !fn || !cl) {
-      errEl.textContent = '⚠️ Please fill in all fields';
-      if (!ln) document.getElementById('lastName').classList.add('error');
-      if (!fn) document.getElementById('firstName').classList.add('error');
-      if (!cl) document.getElementById('studentClass').classList.add('error');
-      return false;
-    }
+/* ===== ВОПРОС ===== */
+function render(){
+  var q = QS[idx];
+  locked = false; hintHere = false;
+  $("vNum").textContent = (idx+1) + "/" + QS.length;
+  $("vHint").textContent = hintsLeft;
+  $("prog").style.width = (idx / QS.length * 100) + "%";
+  $("fb").textContent = ""; $("fb").className = "fb";
+  $("nextBtn").style.display = "none";
+  $("hintBtn").disabled = (hintsLeft === 0);
 
-    player.lastName = ln;
-    player.firstName = fn;
-    player.studentClass = cl;
+  var box = $("qBox");
+  box.innerHTML = "";
 
-    document.getElementById('playerName').textContent = `${ln} ${fn}`;
-    document.getElementById('playerClass').textContent = `Class: ${cl}`;
+  var tag = document.createElement("div");
+  tag.className = "tag";
+  tag.textContent = (q.t === "quiz" ? "📚 " : "✍️ ") + q.tense;
+  box.appendChild(tag);
 
-    initAudio();
-    document.getElementById('regScreen').classList.remove('active');
-    document.getElementById('gameScreen').classList.add('active');
+  var text = document.createElement("div");
+  text.className = "q";
+  text.textContent = q.q;
+  box.appendChild(text);
 
-    startTime = Date.now();
-    loadQuestion();
-    return false;
-  }
-
-  // ===== QUESTION LOADING =====
-  function loadQuestion() {
-    const q = questions[currentQ];
-    answered = false;
-    hintUsedThisQ = false;
-
-    document.getElementById('questionDisplay').textContent = `${currentQ + 1}/${questions.length}`;
-    document.getElementById('progressBar').style.width = `${(currentQ / questions.length) * 100}%`;
-    document.getElementById('feedback').textContent = '';
-    document.getElementById('feedback').className = 'feedback';
-    document.getElementById('nextBtn').style.display = 'none';
-    document.getElementById('hintBtn').disabled = hintsLeft === 0;
-    document.getElementById('hintsDisplay').textContent = hintsLeft;
-
-    clearInterval(timerInterval);
-    timeLeft = 25;
-    updateTimer();
-    startTimer();
-
-    const container = document.getElementById('questionContainer');
-
-    if (q.type === 'quiz') {
-      // Shuffle options but remember correct
-      const optionsWithIdx = q.options.map((opt, i) => ({opt, isCorrect: i === q.correct}));
-      shuffleArray(optionsWithIdx);
-      const newCorrectIdx = optionsWithIdx.findIndex(o => o.isCorrect);
-      
-      container.innerHTML = `
-        <div class="question-type">📚 ${q.tense} · Quiz</div>
-        <div class="question-text">${q.text}</div>
-        <div class="quiz-options">
-          ${optionsWithIdx.map((o, i) => `
-            <div class="quiz-option" data-correct="${o.isCorrect}" onclick="selectQuizAnswer(${i}, ${o.isCorrect})">${o.opt}</div>
-          `).join('')}
-        </div>
-      `;
-      // Save correct index for this rendering
-      container.dataset.correctIdx = newCorrectIdx;
-    } else if (q.type === 'fill') {
-      container.innerHTML = `
-        <div class="question-type">✍️ ${q.tense} · Fill in</div>
-        <div class="question-text">${q.text}</div>
-        <div class="fill-container">
-          <input type="text" class="fill-input" id="fillInput" placeholder="Type your answer..." autocomplete="off" onkeydown="if(event.key==='Enter')checkFillAnswer()">
-          <button class="check-btn" id="checkBtn" onclick="checkFillAnswer()">✓ Check</button>
-        </div>
-      `;
-      setTimeout(() => {
-        const input = document.getElementById('fillInput');
-        if (input) input.focus();
-      }, 300);
-    }
-  }
-
-  function shuffleArray(arr) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-  }
-
-  // ===== QUIZ ANSWER =====
-  function selectQuizAnswer(clickedIdx, isCorrect) {
-    if (answered) return;
-    answered = true;
-    clearInterval(timerInterval);
-
-    const options = document.querySelectorAll('.quiz-option');
-    options.forEach(opt => opt.classList.add('disabled'));
-
-    const q = questions[currentQ];
-    const userAnswer = options[clickedIdx].textContent;
-
-    if (isCorrect) {
-      options[clickedIdx].classList.add('correct');
-      showFeedback('✅ Correct! +10 points', true);
-      score += 10;
-      correctCount++;
-      playCorrectSound();
-    } else {
-      options[clickedIdx].classList.add('wrong');
-      // Highlight correct
-      options.forEach(opt => {
-        if (opt.dataset.correct === 'true') opt.classList.add('correct');
-      });
-      showFeedback(`❌ Wrong! ${q.explanation}`, false);
-      wrongCount++;
-      playWrongSound();
-    }
-
-    userAnswers.push({
-      questionNum: currentQ + 1,
-      type: 'quiz',
-      tense: q.tense,
-      userAnswer: userAnswer,
-      correct: isCorrect
+  if(q.t === "quiz"){
+    var list = shuffle(q.o.map(function(txt, i){ return {txt:txt, good:(i === q.c)}; }));
+    var grid = document.createElement("div");
+    grid.className = "opts";
+    list.forEach(function(item){
+      var d = document.createElement("div");
+      d.className = "opt";
+      d.textContent = item.txt;
+      d.setAttribute("data-good", item.good ? "1" : "0");
+      d.onclick = function(){ pick(d); };
+      grid.appendChild(d);
     });
-
-    document.getElementById('scoreDisplay').textContent = score;
-    document.getElementById('nextBtn').style.display = 'inline-block';
+    box.appendChild(grid);
+  } else {
+    var wrap = document.createElement("div");
+    wrap.className = "center";
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.id = "ans"; inp.placeholder = "Введите ответ..."; inp.autocomplete = "off";
+    inp.style.maxWidth = "380px"; inp.style.margin = "0 auto 12px";
+    inp.onkeydown = function(e){ if(e.key === "Enter") checkFill(); };
+    var b = document.createElement("button");
+    b.className = "green"; b.id = "checkBtn"; b.textContent = "✓ Проверить";
+    b.onclick = checkFill;
+    wrap.appendChild(inp); wrap.appendChild(b);
+    box.appendChild(wrap);
+    setTimeout(function(){ inp.focus(); }, 200);
   }
 
-  // ===== FILL ANSWER =====
-  function checkFillAnswer() {
-    if (answered) return;
-    const input = document.getElementById('fillInput');
-    const userAnswer = input.value.trim().toLowerCase();
-    if (!userAnswer) return;
+  clearInterval(timer);
+  left = 25; tick();
+  timer = setInterval(function(){
+    left--; tick();
+    if(left <= 0){ clearInterval(timer); timeUp(); }
+  }, 1000);
+}
 
-    answered = true;
-    clearInterval(timerInterval);
-    input.disabled = true;
-    document.getElementById('checkBtn').disabled = true;
+function tick(){
+  $("tVal").textContent = left + "с";
+  $("tFill").style.width = (left / 25 * 100) + "%";
+}
 
-    const q = questions[currentQ];
-    const isCorrect = userAnswer === q.answer.toLowerCase();
-
-    if (isCorrect) {
-      input.classList.add('correct');
-      showFeedback('✅ Correct! +10 points', true);
-      score += 10;
-      correctCount++;
-      playCorrectSound();
-    } else {
-      input.classList.add('wrong');
-      showFeedback(`❌ Wrong! Correct: "${q.answer}". ${q.explanation}`, false);
-      wrongCount++;
-      playWrongSound();
-    }
-
-    userAnswers.push({
-      questionNum: currentQ + 1,
-      type: 'fill',
-      tense: q.tense,
-      userAnswer: userAnswer,
-      correct: isCorrect
-    });
-
-    document.getElementById('scoreDisplay').textContent = score;
-    document.getElementById('nextBtn').style.display = 'inline-block';
+/* ===== ОТВЕТЫ ===== */
+function lockAll(){
+  var opts = document.querySelectorAll(".opt");
+  for(var i=0;i<opts.length;i++) opts[i].classList.add("lock");
+}
+function pick(el){
+  if(locked) return;
+  locked = true; clearInterval(timer); lockAll();
+  var q = QS[idx];
+  var good = el.getAttribute("data-good") === "1";
+  if(good){
+    el.classList.add("ok"); score += 10; ok++;
+    fb("✅ Правильно! +10 баллов", true); sndOk();
+  } else {
+    el.classList.add("no"); no++;
+    var opts = document.querySelectorAll(".opt");
+    for(var i=0;i<opts.length;i++) if(opts[i].getAttribute("data-good") === "1") opts[i].classList.add("ok");
+    fb("❌ Неверно. " + q.why, false); sndNo();
   }
-
-  // ===== HINT =====
-  function useHint() {
-    if (hintsLeft === 0 || hintUsedThisQ || answered) return;
-    hintsLeft--;
-    hintsUsed++;
-    hintUsedThisQ = true;
-    document.getElementById('hintsDisplay').textContent = hintsLeft;
-    document.getElementById('hintBtn').disabled = true;
-
-    const q = questions[currentQ];
-    if (q.type === 'quiz') {
-      // Hide one wrong option
-      const options = document.querySelectorAll('.quiz-option');
-      const wrongOptions = [];
-      options.forEach((opt, i) => {
-        if (opt.dataset.correct === 'false') wrongOptions.push(opt);
-      });
-      if (wrongOptions.length > 0) {
-        const randomWrong = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
-        randomWrong.classList.add('hidden');
-      }
-      showFeedback('💡 Hint: One wrong answer removed!', true);
-    } else if (q.type === 'fill') {
-      showFeedback(`💡 Hint: ${q.hint}`, true);
-    }
+  save(q.t, el.textContent, good);
+}
+function checkFill(){
+  if(locked) return;
+  var inp = $("ans");
+  var val = inp.value.trim().toLowerCase();
+  if(!val) return;
+  locked = true; clearInterval(timer);
+  inp.disabled = true; $("checkBtn").disabled = true;
+  var q = QS[idx];
+  var good = (val === q.a.toLowerCase());
+  if(good){
+    score += 10; ok++; fb("✅ Правильно! +10 баллов", true); sndOk();
+  } else {
+    no++; fb("❌ Неверно. Правильно: " + q.a + ". " + q.why, false); sndNo();
   }
+  save("fill", val, good);
+}
+function timeUp(){
+  if(locked) return;
+  locked = true; no++;
+  var q = QS[idx];
+  lockAll();
+  var opts = document.querySelectorAll(".opt");
+  for(var i=0;i<opts.length;i++) if(opts[i].getAttribute("data-good") === "1") opts[i].classList.add("ok");
+  if($("ans")){ $("ans").disabled = true; $("checkBtn").disabled = true; }
+  var right = (q.t === "quiz") ? q.o[q.c] : q.a;
+  fb("⏰ Время вышло! Правильно: " + right, false); sndNo();
+  save(q.t, "НЕТ ОТВЕТА (время)", false);
+}
+function save(type, answer, good){
+  var q = QS[idx];
+  answers.push({n: idx+1, tense: q.tense, type: type, answer: answer, correct: good});
+  $("vScore").textContent = score;
+  $("nextBtn").style.display = "inline-block";
+  $("hintBtn").disabled = true;
+}
 
-  // ===== TIMER =====
-  function startTimer() {
-    timerInterval = setInterval(() => {
-      timeLeft--;
-      updateTimer();
-      if (timeLeft <= 0) {
-        clearInterval(timerInterval);
-        timeUp();
-      }
-    }, 1000);
+/* ===== ПОДСКАЗКА ===== */
+$("hintBtn").onclick = function(){
+  if(hintsLeft === 0 || hintHere || locked) return;
+  hintsLeft--; hintsUsed++; hintHere = true;
+  $("vHint").textContent = hintsLeft;
+  $("hintBtn").disabled = true;
+  var q = QS[idx];
+  if(q.t === "quiz"){
+    var wrong = [];
+    var opts = document.querySelectorAll(".opt");
+    for(var i=0;i<opts.length;i++) if(opts[i].getAttribute("data-good") === "0" && !opts[i].classList.contains("hide")) wrong.push(opts[i]);
+    if(wrong.length) wrong[Math.floor(Math.random()*wrong.length)].classList.add("hide");
+    fb("💡 Один неверный вариант убран", true);
+  } else {
+    fb("💡 " + q.h, true);
   }
-  function updateTimer() {
-    document.getElementById('timerValue').textContent = `${timeLeft}s`;
-    document.getElementById('timerFill').style.width = `${(timeLeft / 25) * 100}%`;
-  }
-  function timeUp() {
-    if (answered) return;
-    answered = true;
-    const q = questions[currentQ];
-    
-    userAnswers.push({
-      questionNum: currentQ + 1,
-      type: q.type,
-      tense: q.tense,
-      userAnswer: 'TIME_OUT',
-      correct: false
-    });
-    wrongCount++;
+};
 
-    if (q.type === 'quiz') {
-      const options = document.querySelectorAll('.quiz-option');
-      options.forEach(opt => {
-        opt.classList.add('disabled');
-        if (opt.dataset.correct === 'true') opt.classList.add('correct');
-      });
-    } else {
-      const input = document.getElementById('fillInput');
-      if (input) input.disabled = true;
-      const btn = document.getElementById('checkBtn');
-      if (btn) btn.disabled = true;
-    }
+/* ===== ДАЛЕЕ ===== */
+$("nextBtn").onclick = function(){
+  idx++;
+  if(idx >= QS.length) finish(); else render();
+};
 
-    const correctAns = q.type === 'quiz' ? q.options[q.correct] : q.answer;
-    showFeedback(`⏰ Time's up! Correct: "${correctAns}"`, false);
-    playWrongSound();
-    document.getElementById('nextBtn').style.display = 'inline-block';
-  }
+/* ===== ФИНАЛ ===== */
+var totalSec = 0;
+function finish(){
+  clearInterval(timer);
+  totalSec = Math.round((Date.now() - t0) / 1000);
+  show(3);
+  $("rScore").textContent = score;
+  $("rOk").textContent = ok;
+  $("rNo").textContent = no;
+  $("rTime").textContent = totalSec;
+  $("rHints").textContent = hintsUsed;
+  $("rPlayer").textContent = player.ln + " " + player.fn + " · Класс " + player.cl;
+  var g = "🔰 Начинающий", e = "📘";
+  if(score >= 90){ g = "🏆 Мастер грамматики"; e = "🏆"; }
+  else if(score >= 70){ g = "🌟 Эксперт"; e = "🌟"; }
+  else if(score >= 50){ g = "✨ Хороший результат"; e = "✨"; }
+  $("rGrade").textContent = g;
+  $("rEmoji").textContent = e;
+  $("status").textContent = "";
+  $("sendBtn").disabled = false;
+}
 
-  // ===== NEXT QUESTION =====
-  function nextQuestion() {
-    currentQ++;
-    if (currentQ >= questions.length) {
-      endGame();
-    } else {
-      loadQuestion();
-    }
-  }
+/* ===== ОТПРАВКА В GOOGLE ТАБЛИЦУ ===== */
+$("sendBtn").onclick = function(){
+  var btn = $("sendBtn"), st = $("status");
+  btn.disabled = true;
+  st.style.color = "#fbbf24";
+  st.textContent = "⏳ Отправка...";
 
-  // ===== END GAME =====
-  function endGame() {
-    clearInterval(timerInterval);
-    const totalTime = Math.round((Date.now() - startTime) / 1000);
+  var data = {
+    lastName: player.ln,
+    firstName: player.fn,
+    studentClass: player.cl,
+    dateTime: new Date().toLocaleString("ru-RU"),
+    totalScore: score,
+    correctAnswers: ok,
+    wrongAnswers: no,
+    totalQuestions: QS.length,
+    totalTimeSec: totalSec,
+    hintsUsed: hintsUsed,
+    answers: answers,
+    gameName: "Grammar Detective — English Tenses"
+  };
 
-    document.getElementById('gameScreen').classList.remove('active');
-    document.getElementById('resultScreen').classList.add('active');
+  try{ localStorage.setItem("lastResult", JSON.stringify(data)); }catch(e){}
 
-    document.getElementById('finalScore').textContent = score;
-    document.getElementById('finalCorrect').textContent = correctCount;
-    document.getElementById('finalWrong').textContent = wrongCount;
-    document.getElementById('finalTime').textContent = `${totalTime}s`;
-    document.getElementById('finalHints').textContent = hintsUsed;
-    document.getElementById('resultPlayer').textContent = `${player.lastName} ${player.firstName} · Class ${player.studentClass}`;
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  }).then(function(){
+    st.style.color = "#4ade80";
+    st.textContent = "✅ Результат записан";
+  }).catch(function(err){
+    st.style.color = "#f87171";
+    st.textContent = "❌ Не удалось отправить. Проверьте интернет и попробуйте снова.";
+    btn.disabled = false;
+  });
+};
 
-    let grade = '🔰 Grammar Beginner';
-    let emoji = '📘';
-    if (score >= 90) { grade = '🏆 Grammar Master'; emoji = '🏆'; }
-    else if (score >= 70) { grade = '🌟 Grammar Expert'; emoji = '🌟'; }
-    else if (score >= 50) { grade = '✨ Grammar Apprentice'; emoji = '✨'; }
-    else if (score >= 30) { grade = '📖 Grammar Learner'; emoji = '📖'; }
-
-    document.getElementById('resultGrade').textContent = grade;
-    document.getElementById('resultEmoji').textContent = emoji;
-  }
-
-  // ===== SEND RESULTS =====
-  function sendResults() {
-    const btn = document.getElementById('sendBtn');
-    const status = document.getElementById('sendStatus');
-    btn.disabled = true;
-    status.textContent = '⏳ Sending...';
-    status.style.color = '#fbbf24';
-
-    const totalTime = Math.round((Date.now() - startTime) / 1000);
-    const data = {
-      lastName: player.lastName,
-      firstName: player.firstName,
-      studentClass: player.studentClass,
-      dateTime: new Date().toLocaleString('ru-RU'),
-      totalScore: score,
-      correctAnswers: correctCount,
-      wrongAnswers: wrongCount,
-      totalTimeSec: totalTime,
-      hintsUsed: hintsUsed,
-      totalQuestions: questions.length,
-      answers: userAnswers,
-      gameName: 'Grammar Detective — English Tenses Challenge'
-    };
-
-    // Проверка: если URL не настроен
-    if (SCRIPT_URL === "ВСТАВЬ_СЮДА_ССЫЛКУ_НА_APPS_SCRIPT") {
-      status.textContent = '⚠️ Script URL not configured. Results saved locally.';
-      status.style.color = '#f59e0b';
-      console.log('Results data:', data);
-      // Сохраняем локально как fallback
-      try {
-        localStorage.setItem('lastGameResult', JSON.stringify(data));
-      } catch(e) {}
-      btn.disabled = false;
-      return;
-    }
-
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    })
-    .then(() => {
-      status.textContent = '✅ Results sent successfully!';
-      status.style.color = '#22c55e';
-    })
-    .catch(err => {
-      console.error('Send error:', err);
-      status.textContent = '❌ Error sending. Try again.';
-      status.style.color = '#ef4444';
-      btn.disabled = false;
-    });
-  }
-
-  // ===== RESTART =====
-  function restartGame() {
-    currentQ = 0;
-    score = 0;
-    correctCount = 0;
-    wrongCount = 0;
-    hintsUsed = 0;
-    hintsLeft = 2;
-    userAnswers = [];
-    document.getElementById('scoreDisplay').textContent = '0';
-    document.getElementById('sendStatus').textContent = '';
-    document.getElementById('sendBtn').disabled = false;
-    document.getElementById('resultScreen').classList.remove('active');
-    document.getElementById('gameScreen').classList.add('active');
-    startTime = Date.now();
-    loadQuestion();
-  }
-
-  function showFeedback(text, isCorrect) {
-    const fb = document.getElementById('feedback');
-    fb.textContent = text;
-    fb.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
-  }
+/* ===== ЗАНОВО ===== */
+$("againBtn").onclick = function(){
+  idx=0; score=0; ok=0; no=0; hintsUsed=0; hintsLeft=2; answers=[];
+  $("vScore").textContent = "0";
+  t0 = Date.now();
+  show(2);
+  render();
+};
 </script>
 </body>
 </html>
